@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ArrowRight, Plus, FileText, Loader2 } from 'lucide-react';
 
 export default function CasesPage() {
     const [cases, setCases] = useState<any[]>([]);
@@ -60,8 +61,9 @@ export default function CasesPage() {
 
     if (loading) {
         return (
-            <div className="container mx-auto py-10 text-center">
-                <p className="text-xl">Loading cases...</p>
+            <div className="container mx-auto py-10 flex justify-center items-center min-h-[400px]">
+                <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                <span className="sr-only">Loading cases...</span>
             </div>
         );
     }
@@ -85,21 +87,48 @@ export default function CasesPage() {
                 <button
                     onClick={createCase}
                     disabled={creating}
-                    className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 shadow-md transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 shadow-md transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
+                    aria-busy={creating}
                 >
-                    {creating ? 'Creating...' : '+ New Case'}
+                    {creating ? (
+                        <>
+                            <Loader2 className="h-5 w-5 animate-spin" />
+                            <span>Creating...</span>
+                        </>
+                    ) : (
+                        <>
+                            <Plus className="h-5 w-5" />
+                            <span>New Case</span>
+                        </>
+                    )}
                 </button>
             </div>
             
             <div className="grid gap-4">
                 {cases.length === 0 ? (
-                    <div className="text-center py-16 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200">
-                        <p className="text-gray-500 text-lg mb-4">No patient cases yet</p>
+                    <div className="text-center py-16 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center">
+                        <div className="bg-white p-4 rounded-full shadow-sm mb-4">
+                            <FileText className="h-8 w-8 text-gray-400" />
+                        </div>
+                        <h3 className="text-lg font-medium text-gray-900 mb-1">No patient cases yet</h3>
+                        <p className="text-gray-500 mb-6">Create a new case to start analyzing patient data.</p>
                         <button
                             onClick={createCase}
-                            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+                            disabled={creating}
+                            className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            aria-busy={creating}
                         >
-                            Create First Case
+                            {creating ? (
+                                <>
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    <span>Creating...</span>
+                                </>
+                            ) : (
+                                <>
+                                    <Plus className="h-4 w-4" />
+                                    <span>Create First Case</span>
+                                </>
+                            )}
                         </button>
                     </div>
                 ) : (
@@ -121,9 +150,11 @@ export default function CasesPage() {
                             </div>
                             <Link 
                                 href={`/case/${c.id}/upload`}
-                                className="bg-slate-900 text-white px-6 py-2 rounded-lg hover:bg-slate-700 transition-colors font-medium"
+                                className="group bg-slate-900 text-white px-6 py-2 rounded-lg hover:bg-slate-700 transition-colors font-medium inline-flex items-center gap-2"
+                                aria-label={`Open case ${c.caseCode}`}
                             >
-                                Open Case →
+                                <span>Open Case</span>
+                                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                             </Link>
                         </div>
                     ))
